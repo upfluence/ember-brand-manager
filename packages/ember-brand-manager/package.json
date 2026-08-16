@@ -1,0 +1,93 @@
+{
+  "name": "@upfluence/ember-brand-manager",
+  "version": "2.0.0",
+  "description": "White-labeling brand manager for Ember.",
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "tag": "beta"
+  },
+  "keywords": [
+    "ember-addon"
+  ],
+  "repository": "",
+  "license": "MIT",
+  "author": "",
+  "directories": {
+    "doc": "doc",
+    "test": "tests"
+  },
+  "scripts": {
+    "build": "ember build --environment=production",
+    "lint": "npm-run-all --aggregate-output --continue-on-error --parallel \"lint:!(fix)\"",
+    "lint:fix": "npm-run-all --aggregate-output --continue-on-error --parallel lint:*:fix",
+    "lint:hbs": "ember-template-lint .",
+    "lint:hbs:fix": "ember-template-lint . --fix",
+    "lint:js": "eslint . --cache",
+    "lint:js:fix": "eslint . --fix",
+    "start": "ember serve",
+    "test": "npm-run-all lint test:*",
+    "test:ember": "ember test --silent -r dot",
+    "test:ember-compatibility": "ember try:each",
+    "test:coverage": "COVERAGE=true pnpm test:ember",
+    "prepare": "bash scripts/prepare-git-dependency",
+    "prepack": "ember ts:precompile",
+    "postpack": "ember ts:clean"
+  },
+  "dependencies": {
+    "@babel/core": "^7.25.2",
+    "@embroider/macros": "^1.20.6",
+    "broccoli-funnel": "^3.0.8",
+    "broccoli-merge-trees": "^4.2.0",
+    "ember-cli-babel": "^8.2.0",
+    "ember-cli-htmlbars": "^6.3.0",
+    "ember-cli-typescript": "^5.2.1"
+  },
+  "devDependencies": {
+    "@ember/optional-features": "^2.1.0",
+    "@ember/test-helpers": "^5.4.1",
+    "@embroider/test-setup": "^4.0.0",
+    "@tsconfig/ember": "^2.0.0",
+    "@types/qunit": "^2.19.5",
+    "@types/rsvp": "^4.0.4",
+    "@typescript-eslint/parser": "^5.9.1",
+    "babel-eslint": "^10.1.0",
+    "ember-auto-import": "^2.13.1",
+    "ember-cli": "~6.12.0",
+    "ember-cli-code-coverage": "^3.0.0",
+    "ember-cli-dependency-checker": "^3.3.2",
+    "ember-cli-inject-live-reload": "^2.1.0",
+    "ember-load-initializers": "^3.0.1",
+    "ember-qunit": "^9.0.4",
+    "ember-resolver": "^13.2.0",
+    "ember-sinon-qunit": "^5.0.0",
+    "ember-source": "~6.12.1",
+    "ember-source-channel-url": "^3.0.0",
+    "ember-template-lint": "^6.1.0",
+    "ember-try": "^2.0.0",
+    "eslint": "^7.32.0",
+    "eslint-config-prettier": "^8.3.0",
+    "eslint-plugin-ember": "^10.5.8",
+    "eslint-plugin-node": "^11.1.0",
+    "eslint-plugin-prettier": "^4.0.0",
+    "eslint-plugin-qunit": "^7.2.0",
+    "loader.js": "^4.7.0",
+    "npm-run-all": "^4.1.5",
+    "prettier": "^2.5.1",
+    "qunit": "^2.22.0",
+    "qunit-dom": "^3.2.1",
+    "typescript": "^5.9.3",
+    "webpack": "^5.95.0"
+  },
+  "peerDependencies": {
+    "ember-source": "^6.12.0"
+  },
+  "engines": {
+    "node": ">= 24"
+  },
+  "ember": {
+    "edition": "octane"
+  },
+  "ember-addon": {
+    "configPath": "tests/dummy/config"
+  }
+}

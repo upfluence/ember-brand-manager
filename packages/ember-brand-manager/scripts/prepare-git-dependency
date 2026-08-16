@@ -5,6 +5,6 @@
 ## installing it from a commit got no .d.ts files. pnpm prepares git dependencies in a temporary store directory
 ## (<store>/tmp/_tmp_*); a regular checkout is left alone so `pnpm install` doesn't write declarations next to the sources.
 
-case "$(basename "$PWD")" in
-  _tmp_*) exec ember ts:precompile ;;
+case "$PWD" in
+  */_tmp_*/packages/ember-brand-manager) exec ember ts:precompile ;;
 esac
