@@ -36,8 +36,6 @@
   "dependencies": {
     "@babel/core": "^7.25.2",
     "@embroider/macros": "^1.20.6",
-    "broccoli-funnel": "^3.0.8",
-    "broccoli-merge-trees": "^4.2.0",
     "ember-cli-babel": "^8.2.0",
     "ember-cli-htmlbars": "^6.3.0",
     "ember-cli-typescript": "^5.2.1"
@@ -89,5 +87,8 @@
   },
   "ember-addon": {
     "configPath": "tests/dummy/config"
+  },
+  "@upfluence/ember-brand-manager/metadata": {
+    "assets": "./brand-assets"
   }
 }
