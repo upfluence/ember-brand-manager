@@ -2,31 +2,52 @@
 
 Host-side build tooling for applications that consume branded assets for both themselves and their dependencies.
 
+## Installation
+
+```shell
+pnpm add --save-dev @upfluence/ember-brand-bundler
+```
+
+It has to be a dependency of the host itself: Ember CLI loads it as an addon, and that addon emits the files. In an addon, keep it in `devDependencies` for the dummy app.
+
 ## Ember CLI setup
 
-This package ships a build-time API for Ember CLI that allows the host application to support branded assets. It is intended to be used in the host application's `ember-cli-build.js` file.
+Wrap the application in the host's `ember-cli-build.js`:
 
 ```js
 const EmberApp = require('ember-cli/lib/broccoli/ember-app');
 const { withBrandAssets } = require('@upfluence/ember-brand-bundler/ember-cli');
 
+const COLOR_SCHEMES = { brand2: require('./brand-assets/brand2/color-scheme.json') };
+
 module.exports = function (defaults) {
   const brand = process.env.BRAND ?? 'default';
   const app = new EmberApp(defaults, {});
 
-  return withBrandAssets(app, {
-    brand,
-    pageTitle: process.env.BRAND_PAGE_TITLE,
-    colorScheme:
-      brand === 'brand2'
-        ? require('./brand-assets/brand2/color-scheme.json')
-        : undefined,
-    debug: process.env.EBM_DEBUG === 'true'
-  }).toTree();
+  return withBrandAssets(app, { brand, colorScheme: COLOR_SCHEMES[brand] }).toTree();
 };
 ```
 
-`withBrandAssets` returns the same Ember application, so it can also be passed to an existing build finalizer.
+The host's `index.html` exposes the slots the bundler fills:
+
+```html
+<title>{{content-for "page-title"}}</title>
+{{content-for "head-footer"}}
+```
+
+Take the brand from `process.env.BRAND`: addons still read that variable for their branded translations, which the bundler doesn't handle.
+
+## Vite setup
+
+The same call works in an app built with `@embroider/vite`. Embroider serves the files in development and copies them to the build, and `vite.config.mjs` doesn't change:
+
+```js
+export default function (defaults) {
+  return compatBuild(withBrandAssets(new EmberApp(defaults, {})), buildOnce);
+}
+```
+
+`{{content-for "page-title"}}` also needs `{ availableContentForTypes: ['page-title'] }` as the third argument of `compatBuild`, since Embroider only evaluates the content types it knows about.
 
 ## Branded package metadata
 
@@ -50,7 +71,7 @@ brand-assets/
     public/
 ```
 
-Every branded package must include `default/public`. The default layer is always included, then an available selected-brand layer overrides files whenever paths match. Application assets are emitted at the distribution root while addon assets are emitted under their own namespace.
+Every branded package must include `default/public`. The default layer is always included, then an available selected-brand layer overrides files whenever paths match. Application assets are emitted at the distribution root while addon assets are emitted under their own namespace. A file in the application's own `public/` directory wins over a brand file at the same path.
 
 The bundler also registers `{ brand }` as each branded package's own `@embroider/macros` configuration. Runtime code within the host or an addon can therefore read its selected brand through `getOwnConfig().brand`.
 

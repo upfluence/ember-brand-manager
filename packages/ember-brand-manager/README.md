@@ -27,90 +27,13 @@ Apps on Ember.js below 6.12 should stay on `1.x`.
 
 ## Installation
 
-Install the runtime addon and the host-side build integration:
-
 ```shell
-ember install @upfluence/ember-brand-manager
-pnpm add --save-dev @upfluence/ember-brand-bundler
+pnpm add @upfluence/ember-brand-manager
 ```
 
-Branding is host-managed. The runtime addon does not move public assets or inject page content on its own.
+This addon only answers "which brand is this build for?" at runtime. The files, page title and color scheme of a brand are emitted by [`@upfluence/ember-brand-bundler`](../ember-brand-bundler/README.md), which every host (app or dummy app) sets up in its `ember-cli-build.js`. The bundler also tells this addon which brand is being built; without it the brand is `default`.
 
-## Host setup
-
-Configure branding in the parent application's `ember-cli-build.js`:
-
-```js
-const EmberApp = require('ember-cli/lib/broccoli/ember-app');
-const { withBrandAssets } = require('@upfluence/ember-brand-bundler/ember-cli');
-
-module.exports = function (defaults) {
-  const brand = process.env.BRAND ?? 'default';
-  const app = new EmberApp(defaults, {});
-
-  return withBrandAssets(app, {
-    brand,
-    pageTitle: process.env.BRAND_PAGE_TITLE,
-    colorScheme:
-      brand === 'brand2'
-        ? require('./brand-assets/brand2/color-scheme.json')
-        : undefined,
-    debug: process.env.EBM_DEBUG === 'true'
-  }).toTree();
-};
-```
-
-The host index must expose the content slots used by the bundler:
-
-```html
-<title>{{content-for "page-title"}}</title>
-{{content-for "head-footer"}}
-```
-
-Omitting `withBrandAssets` is not supported. Existing applications must move branding configuration into their host build.
-
-## Branded packages
-
-Every application or addon that ships branded assets declares its asset directory in `package.json`:
-
-```json
-{
-  "@upfluence/ember-brand-manager/metadata": {
-    "assets": "./brand-assets"
-  }
-}
-```
-
-Assets follow this layout:
-
-```text
-brand-assets/
-  default/
-    public/
-      assets/
-        logo.svg
-  brand2/
-    public/
-      assets/
-        logo.svg
-```
-
-Every branded package must include `default/public`. The default layer is always included, then an available selected-brand layer overrides files with matching paths. Addon assets remain namespaced beneath the addon package name.
-
-The bundler registers `{ brand }` as the package's own `@embroider/macros` configuration. Runtime code in every branded application or addon can read the selected brand through `getOwnConfig().brand`.
-
-## Color schemes
-
-Color schemes are optional objects passed by the host. They are not discovered in branded package directories.
-
-```js
-const colorScheme = {
-  '--color-primary': '#123c69',
-  '--color-accent': '#f26b38'
-};
-```
-
-When defined, the bundler emits the properties in a `:root` style block. Undefined and empty objects emit no style.
+A build fails when it loads a package that ships brand assets and its host doesn't install the bundler.
 
 ## Helper
 
@@ -136,9 +59,13 @@ import { requiredBrand } from '@upfluence/ember-brand-manager/decorators/require
 export default class BrandRoute extends Route {}
 ```
 
-## Debugging
+## Migrating from 2.x
 
-Set `EBM_DEBUG=true` to print discovered branded packages and asset layers during the build.
+Public files, page title and color scheme are no longer emitted by this addon.
+
+- **Hosts** set up `@upfluence/ember-brand-bundler`. `brand-assets/<brand>/color-scheme.json` isn't read automatically anymore: pass it as `colorScheme`.
+- **Addons and engines** declare their `brand-assets` directory in `package.json`, and set the bundler up in their dummy app.
+- **Hosts go first.** A host on the bundler works with addons that are still on 2.x, as those keep emitting their own files. An addon on 3.x needs a host on the bundler.
 
 ## License
 
