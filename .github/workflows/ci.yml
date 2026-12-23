@@ -11,7 +11,6 @@ on:
 
 permissions:
   contents: read
-  packages: write
 
 jobs:
   lint:
@@ -47,16 +46,18 @@ jobs:
     needs: [lint, tests]
     if: startsWith(github.ref, 'refs/tags/@upfluence/ember-brand-')
     timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: upfluence/actions/setup-js@master
         with:
           github-token: ${{ secrets.PAT_TOKEN }}
           node-version: ${{ vars.NODE_VERSION }}
           pnpm-version: ${{ vars.PNPM_VERSION }}
-          registry-url: 'https://npm.pkg.github.com'
       - name: Publish
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           PACKAGE=${GITHUB_REF_NAME%@*}
           DIRECTORY=packages/${PACKAGE#@upfluence/}
@@ -69,4 +70,6 @@ jobs:
 
           DIST_TAG=${VERSION#*-}
           [ "$DIST_TAG" = "$VERSION" ] && DIST_TAG=latest || DIST_TAG=${DIST_TAG%%.*}
-          pnpm --dir "$DIRECTORY" publish --access public --no-git-checks --tag "$DIST_TAG"
+
+          cd "$DIRECTORY"
+          pnpm publish --access public --no-git-checks --tag "$DIST_TAG"
