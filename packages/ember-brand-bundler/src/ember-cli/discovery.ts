@@ -1,5 +1,9 @@
+import { realpathSync } from 'node:fs';
+
 import { BrandBundlerError, BRAND_METADATA_KEY, type BrandedPackageCandidate } from '../core/index';
-import type { EmberCliAddon, EmberCliApplication, PackageManifest } from './types';
+import type { ConfigurablePackage, EmberCliAddon, EmberCliApplication, PackageManifest } from './types';
+
+const RUNTIME_PACKAGE_NAME = '@upfluence/ember-brand-manager';
 
 export function discoverBrandedPackageCandidates(app: EmberCliApplication): BrandedPackageCandidate[] {
   return discoverAddons(app.project.addons).reduce(
@@ -11,6 +15,15 @@ export function discoverBrandedPackageCandidates(app: EmberCliApplication): Bran
       isAddonPackage(app.project.pkg)
     )
   );
+}
+
+export function discoverRuntimePackages(app: EmberCliApplication): ConfigurablePackage[] {
+  return [app.project, ...discoverAddons(app.project.addons)]
+    .filter(({ pkg }) => pkg?.name === RUNTIME_PACKAGE_NAME)
+    .map(({ root, pkg }) => ({
+      name: RUNTIME_PACKAGE_NAME,
+      root: realpathSync(packageRoot(root ?? pkg?.root, RUNTIME_PACKAGE_NAME))
+    }));
 }
 
 function discoverAddons(addons: readonly EmberCliAddon[]): EmberCliAddon[] {
@@ -48,19 +61,23 @@ function collectPackage(
 ): BrandedPackageCandidate[] {
   if (!Object.prototype.hasOwnProperty.call(pkg, BRAND_METADATA_KEY)) return brandedPackageCandidates;
 
-  if (typeof root !== 'string' || root === '') {
-    throw new BrandBundlerError(`Unable to determine the package root for ${pkg.name}.`);
-  }
-
   return [
     ...brandedPackageCandidates,
     {
       name: pkg.name as string,
-      root,
+      root: packageRoot(root, pkg.name),
       isAddon,
       metadata: pkg[BRAND_METADATA_KEY]
     }
   ];
+}
+
+function packageRoot(root: unknown, name: string | undefined): string {
+  if (typeof root !== 'string' || root === '') {
+    throw new BrandBundlerError(`Unable to determine the package root for ${name}.`);
+  }
+
+  return root;
 }
 
 function isAddonPackage(pkg: PackageManifest): boolean {

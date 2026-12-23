@@ -2,38 +2,27 @@ import { join, resolve } from 'node:path';
 
 import { MacrosConfig } from '@embroider/macros/src/node';
 
-import { BrandBundlerError, type BrandedPackage } from '../core/index';
-import type { EmberCliApplication } from './types';
+import { BrandBundlerError } from '../core/index';
+import type { ConfigurablePackage, EmberCliApplication } from './types';
 
-const RUNTIME_PACKAGE_NAME = '@upfluence/ember-brand-manager';
-
-export function configureBrandedPackages(
+export function configurePackages(
   app: EmberCliApplication,
-  brandedPackages: readonly BrandedPackage[],
+  packages: readonly ConfigurablePackage[],
   brand: string
 ): void {
-  if (!brandedPackages.some(({ name }) => name === RUNTIME_PACKAGE_NAME)) {
-    throw new BrandBundlerError(`Could not find ${RUNTIME_PACKAGE_NAME} among the branded packages.`);
-  }
-
   const macrosConfig = MacrosConfig.for(app, resolve(app.project.configPath(), '..', '..'));
 
-  brandedPackages.forEach((brandedPackage) => configureBrandedPackage(macrosConfig, brandedPackage, brand));
+  new Map(packages.map((configurablePackage) => [configurablePackage.root, configurablePackage])).forEach(
+    (configurablePackage) => configurePackage(macrosConfig, configurablePackage, brand)
+  );
 }
 
-function configureBrandedPackage(
-  macrosConfig: MacrosConfig,
-  brandedPackage: BrandedPackage,
-  brand: string
-): void {
-  const packageManifest = join(brandedPackage.root, 'package.json');
-
+function configurePackage(macrosConfig: MacrosConfig, { name, root }: ConfigurablePackage, brand: string): void {
   try {
-    macrosConfig.setOwnConfig(packageManifest, { brand });
+    macrosConfig.setOwnConfig(join(root, 'package.json'), { brand });
   } catch (error) {
     throw new BrandBundlerError(
-      `Unable to configure branded package ${brandedPackage.name}: ${error instanceof Error ? error.message : String(error)
-      }`
+      `Unable to configure the brand of ${name}: ${error instanceof Error ? error.message : String(error)}`
     );
   }
 }

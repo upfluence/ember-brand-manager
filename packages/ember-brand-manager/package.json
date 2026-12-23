@@ -47,6 +47,7 @@
     "@types/qunit": "^2.19.5",
     "@types/rsvp": "^4.0.4",
     "@typescript-eslint/parser": "^5.9.1",
+    "@upfluence/ember-brand-bundler": "workspace:*",
     "babel-eslint": "^10.1.0",
     "ember-auto-import": "^2.13.1",
     "ember-cli": "~6.12.0",
@@ -86,9 +87,6 @@
   },
   "ember-addon": {
     "configPath": "tests/dummy/config"
-  },
-  "@upfluence/ember-brand-manager/metadata": {
-    "assets": "./brand-assets"
   },
   "release-it": {
     "git": {

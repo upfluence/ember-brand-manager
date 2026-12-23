@@ -7,6 +7,7 @@ const { join, resolve } = require('node:path');
 const test = require('node:test');
 
 const { MacrosConfig } = require('@embroider/macros/src/node');
+const bundlerAddon = require('../dist/ember-cli/addon.js');
 const { withBrandAssets } = require('../dist/ember-cli/index.js');
 
 const BRAND_METADATA_KEY = '@upfluence/ember-brand-manager/metadata';
@@ -35,10 +36,7 @@ test('configures every branded package and returns the Ember application', (cont
 
   assert.equal(returnedApp, app);
 
-  const contentAddon = app.project.addons.find(
-    (registeredAddon) => registeredAddon.name === '@upfluence/ember-brand-bundler'
-  );
-  assert.ok(contentAddon);
+  const contentAddon = app.project.addons.at(-1);
   assert.equal(contentAddon.contentFor('page-title'), 'Brand Two');
   assert.equal(
     contentAddon.contentFor('head-footer'),
@@ -55,13 +53,33 @@ test('configures every branded package and returns the Ember application', (cont
   assert.equal(macrosConfig.userConfigs[realpathSync(unrelatedPackage.root)], undefined);
 });
 
-test('requires the runtime manager to declare branding metadata', (context) => {
+test('configures every copy of the runtime manager, branded or not', (context) => {
   const hostPackage = temporaryPackage(context, '@upfluence/host', { isAddon: false });
+  const firstManager = temporaryPackage(context, '@upfluence/ember-brand-manager', { branded: false });
+  const secondManager = temporaryPackage(context, '@upfluence/ember-brand-manager', { branded: false });
+  const app = fakeApplication([addon(firstManager), addon(secondManager), addon(firstManager)], hostPackage);
 
-  assert.throws(
-    () => withBrandAssets(fakeApplication([], hostPackage)),
-    /Could not find @upfluence\/ember-brand-manager among the branded packages/
-  );
+  withBrandAssets(app, { brand: 'brand2' });
+
+  const macrosConfig = MacrosConfig.for(app, resolve(app.project.configPath(), '..', '..'));
+  macrosConfig.finalize();
+
+  assert.deepEqual(macrosConfig.userConfigs[realpathSync(firstManager.root)], { brand: 'brand2' });
+  assert.deepEqual(macrosConfig.userConfigs[realpathSync(secondManager.root)], { brand: 'brand2' });
+});
+
+test('accepts hosts without branded packages', (context) => {
+  const hostPackage = temporaryPackage(context, '@upfluence/host', { branded: false, isAddon: false });
+
+  assert.doesNotThrow(() => withBrandAssets(fakeApplication([], hostPackage)));
+});
+
+test('requires the host to install the bundler', (context) => {
+  const hostPackage = temporaryPackage(context, '@upfluence/host', { isAddon: false });
+  const app = fakeApplication([], hostPackage);
+  app.project.addons.pop();
+
+  assert.throws(() => withBrandAssets(app), /Add @upfluence\/ember-brand-bundler to the devDependencies of @upfluence\/host/);
 });
 
 test('reports missing manifests for the affected branded package', (context) => {
@@ -71,7 +89,7 @@ test('reports missing manifests for the affected branded package', (context) => 
 
   assert.throws(
     () => withBrandAssets(fakeApplication([addon(missingManifestPackage)])),
-    /Package manifest for @upfluence\/missing-manifest does not exist/
+    /Unable to configure the brand of @upfluence\/missing-manifest/
   );
 });
 
@@ -83,7 +101,7 @@ test('reports package-specific macro configuration failures after the build is f
 
   assert.throws(
     () => withBrandAssets(app),
-    /Unable to configure branded package @upfluence\/ember-brand-manager: .*after configs have been finalized/
+    /Unable to configure the brand of @upfluence\/ember-brand-manager: .*after configs have been finalized/
   );
 });
 
@@ -92,15 +110,12 @@ function fakeApplication(addons = [], projectPackage = { root: runtimeRoot, pkg:
     project: {
       root: projectPackage.root,
       pkg: projectPackage.pkg,
-      addons,
+      addons: [...addons, Object.create(bundlerAddon)],
       configPath() {
         return projectPackage.root === runtimeRoot
           ? resolve(runtimeRoot, 'tests/dummy/config/environment')
           : resolve(projectPackage.root, 'config/environment');
       }
-    },
-    trees: {
-      public: resolve(projectPackage.root, 'public')
     },
     toTree() {}
   };

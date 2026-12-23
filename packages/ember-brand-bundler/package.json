@@ -5,6 +5,9 @@
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
   },
+  "keywords": [
+    "ember-addon"
+  ],
   "repository": {
     "type": "git",
     "url": "https://github.com/upfluence/ember-brand-manager",
@@ -31,18 +34,21 @@
     "test": "pnpm run build && node --test"
   },
   "dependencies": {
-    "@embroider/macros": "^1.10.0",
+    "@embroider/macros": "^1.20.6",
     "broccoli-funnel": "^3.0.8",
     "broccoli-merge-trees": "^4.2.0"
   },
   "devDependencies": {
     "@types/broccoli-funnel": "^3.0.4",
     "@types/broccoli-merge-trees": "^4.2.4",
-    "@types/node": "^20.19.0",
+    "@types/node": "^24.0.0",
     "typescript": "5.9.3"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">= 24"
+  },
+  "ember-addon": {
+    "main": "dist/ember-cli/addon.js"
   },
   "release-it": {
     "git": {

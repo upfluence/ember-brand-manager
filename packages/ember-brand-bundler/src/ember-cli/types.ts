@@ -1,3 +1,7 @@
+import type { AssetLayer } from '../core/index';
+
+export const BUNDLER_PACKAGE_NAME = '@upfluence/ember-brand-bundler';
+
 export interface PackageManifest {
   name?: string;
   version?: string;
@@ -23,9 +27,24 @@ export interface EmberCliProject {
 
 export interface EmberCliApplication {
   project: EmberCliProject;
-  trees: {
-    public?: unknown;
-    [key: string]: unknown;
-  };
   toTree(...args: never[]): unknown;
+}
+
+export interface ConfigurablePackage {
+  name: string;
+  root: string;
+}
+
+export interface Branding {
+  layers: readonly AssetLayer[];
+  content: Readonly<Record<string, string | undefined>>;
+}
+
+export interface BrandBundlerAddon extends EmberCliAddon {
+  parent?: unknown;
+  project?: EmberCliProject;
+  branding?: Branding;
+  registerBranding(branding: Branding): void;
+  contentFor(type: string): string | undefined;
+  treeForPublic(): unknown;
 }

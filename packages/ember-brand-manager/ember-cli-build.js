@@ -5,7 +5,6 @@ const EmberAddon = require('ember-cli/lib/broccoli/ember-addon');
 const { withBrandAssets } = require('@upfluence/ember-brand-bundler/ember-cli');
 
 module.exports = function (defaults) {
-  const brand = process.env.BRAND ?? 'default';
   const app = new EmberAddon(defaults, {
     // Add options here
   });
@@ -18,19 +17,11 @@ module.exports = function (defaults) {
   */
 
   const { maybeEmbroider } = require('@embroider/test-setup');
-  return maybeEmbroider(
-    withBrandAssets(app, {
-      brand,
-      pageTitle: process.env.BRAND_PAGE_TITLE,
-      colorScheme: brand === 'brand2' ? require('./brand-assets/brand2/color-scheme.json') : undefined,
-      debug: process.env.EBM_DEBUG === 'true'
-    }),
-    {
-      skipBabel: [
-        {
-          package: 'qunit'
-        }
-      ]
-    }
-  );
+  return maybeEmbroider(withBrandAssets(app), {
+    skipBabel: [
+      {
+        package: 'qunit'
+      }
+    ]
+  });
 };

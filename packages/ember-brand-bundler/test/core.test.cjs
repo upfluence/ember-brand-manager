@@ -48,12 +48,12 @@ test('rejects unsafe brand names', () => {
   assert.throws(() => resolveBrandOptions({ brand: '../brand2' }, {}), /Invalid brand name/);
 });
 
-test('renders deterministic color schemes only for non-empty objects', () => {
+test('renders color schemes in their declared order, only for non-empty objects', () => {
   assert.equal(buildColorSchemeStyle(undefined), undefined);
   assert.equal(buildColorSchemeStyle({}), undefined);
   assert.equal(
     buildColorSchemeStyle({ '--brand-secondary': '#ffffff', '--brand-primary': '#111111' }),
-    '<style>:root { --brand-primary: #111111; --brand-secondary: #ffffff; }</style>'
+    '<style>:root { --brand-secondary: #ffffff; --brand-primary: #111111; }</style>'
   );
   assert.throws(() => buildColorSchemeStyle({ color: 'red' }), /Invalid CSS custom property/);
   assert.throws(() => buildColorSchemeStyle({ '--brand-primary': 10 }), /must be a string/);
