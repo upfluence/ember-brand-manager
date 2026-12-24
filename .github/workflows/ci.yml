@@ -55,9 +55,11 @@ jobs:
           github-token: ${{ secrets.PAT_TOKEN }}
           node-version: ${{ vars.NODE_VERSION }}
           pnpm-version: ${{ vars.PNPM_VERSION }}
+          registry-url: https://npm.pkg.github.com
       - name: Publish
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           PACKAGE=${GITHUB_REF_NAME%@*}
           DIRECTORY=packages/${PACKAGE#@upfluence/}
