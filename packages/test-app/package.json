@@ -5,7 +5,7 @@
   "description": "Branded host, addon and engine used to test real Ember CLI builds.",
   "license": "MIT",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test test/build.test.cjs"
   },
   "devDependencies": {
     "@ember/optional-features": "^2.1.0",
