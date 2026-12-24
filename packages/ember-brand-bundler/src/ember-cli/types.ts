@@ -1,4 +1,4 @@
-import type { AssetLayer } from '../core/index';
+import type { AssetLayer } from '../core/index.js';
 
 export const BUNDLER_PACKAGE_NAME = '@upfluence/ember-brand-bundler';
 

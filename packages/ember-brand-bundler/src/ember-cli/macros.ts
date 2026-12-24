@@ -2,8 +2,8 @@ import { join, resolve } from 'node:path';
 
 import { MacrosConfig } from '@embroider/macros/src/node';
 
-import { BrandBundlerError } from '../core/index';
-import type { ConfigurablePackage, EmberCliApplication } from './types';
+import { BrandBundlerError } from '../core/index.js';
+import type { ConfigurablePackage, EmberCliApplication } from './types.js';
 
 export function configurePackages(
   app: EmberCliApplication,

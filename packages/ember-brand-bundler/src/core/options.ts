@@ -1,11 +1,11 @@
-import { BrandBundlerError } from './errors';
+import { BrandBundlerError } from './errors.js';
 import {
   DEFAULT_BRAND,
   DEFAULT_PAGE_TITLE,
   type BrandAssetOptions,
   type Environment,
   type ResolvedBrandAssetOptions
-} from './types';
+} from './types.js';
 
 const BRAND_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 

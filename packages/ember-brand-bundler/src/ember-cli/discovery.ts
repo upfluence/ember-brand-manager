@@ -1,7 +1,7 @@
 import { realpathSync } from 'node:fs';
 
-import { BrandBundlerError, BRAND_METADATA_KEY, type BrandedPackageCandidate } from '../core/index';
-import type { ConfigurablePackage, EmberCliAddon, EmberCliApplication, PackageManifest } from './types';
+import { BrandBundlerError, BRAND_METADATA_KEY, type BrandedPackageCandidate } from '../core/index.js';
+import type { ConfigurablePackage, EmberCliAddon, EmberCliApplication, PackageManifest } from './types.js';
 
 const RUNTIME_PACKAGE_NAME = '@upfluence/ember-brand-manager';
 

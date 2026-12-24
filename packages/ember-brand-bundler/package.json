@@ -14,7 +14,7 @@
     "directory": "packages/ember-brand-bundler"
   },
   "license": "MIT",
-  "type": "commonjs",
+  "type": "module",
   "files": [
     "dist",
     "README.md"
@@ -22,7 +22,6 @@
   "exports": {
     "./ember-cli": {
       "types": "./dist/ember-cli/index.d.ts",
-      "require": "./dist/ember-cli/index.js",
       "default": "./dist/ember-cli/index.js"
     },
     "./package.json": "./package.json"

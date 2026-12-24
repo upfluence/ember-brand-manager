@@ -7,12 +7,12 @@ import {
   type AssetLayer,
   type BrandAssetOptions,
   type ResolvedBrandAssetOptions
-} from '../core/index';
-import { discoverBrandedPackageCandidates, discoverRuntimePackages } from './discovery';
-import { configurePackages } from './macros';
-import { BUNDLER_PACKAGE_NAME, type BrandBundlerAddon, type EmberCliApplication } from './types';
+} from '../core/index.js';
+import { discoverBrandedPackageCandidates, discoverRuntimePackages } from './discovery.js';
+import { configurePackages } from './macros.js';
+import { BUNDLER_PACKAGE_NAME, type BrandBundlerAddon, type EmberCliApplication } from './types.js';
 
-export type { BrandAssetOptions } from '../core/index';
+export type { BrandAssetOptions } from '../core/index.js';
 
 export function withBrandAssets<T extends EmberCliApplication>(app: T, options?: BrandAssetOptions): T {
   const resolvedOptions = resolveBrandOptions(options);

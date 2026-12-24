@@ -1,8 +1,8 @@
 import Funnel from 'broccoli-funnel';
 import mergeTrees from 'broccoli-merge-trees';
 
-import { BrandBundlerError } from '../core/index';
-import { BUNDLER_PACKAGE_NAME, type BrandBundlerAddon, type Branding } from './types';
+import { BrandBundlerError } from '../core/index.js';
+import { BUNDLER_PACKAGE_NAME, type BrandBundlerAddon, type Branding } from './types.js';
 
 const addon: BrandBundlerAddon = {
   name: BUNDLER_PACKAGE_NAME,
@@ -31,4 +31,5 @@ const addon: BrandBundlerAddon = {
   }
 };
 
-export = addon;
+// ember-cli loads this file with require() and expects the addon itself.
+export { addon as 'module.exports' };
