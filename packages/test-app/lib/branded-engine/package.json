@@ -1,0 +1,17 @@
+{
+  "name": "branded-engine",
+  "version": "0.0.0",
+  "private": true,
+  "keywords": [
+    "ember-addon",
+    "ember-engine"
+  ],
+  "dependencies": {
+    "@upfluence/ember-brand-manager": "*",
+    "ember-cli-babel": "*",
+    "ember-cli-htmlbars": "*"
+  },
+  "@upfluence/ember-brand-manager/metadata": {
+    "assets": "./brand-assets"
+  }
+}

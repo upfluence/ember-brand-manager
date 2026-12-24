@@ -1,0 +1,14 @@
+{
+  "name": "branded-addon",
+  "version": "0.0.0",
+  "private": true,
+  "keywords": [
+    "ember-addon"
+  ],
+  "dependencies": {
+    "@upfluence/ember-brand-manager": "*"
+  },
+  "@upfluence/ember-brand-manager/metadata": {
+    "assets": "./brand-assets"
+  }
+}
