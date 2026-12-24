@@ -15,7 +15,7 @@ interface BrandMetadata {
 
 interface BrandedPackageResolution {
   brandedPackagesByRoot: Map<string, BrandedPackage>;
-  rootsByDestination: Map<string, string>;
+  brandedPackagesByDestination: Map<string, BrandedPackage>;
 }
 
 export function resolveBrandedPackages(candidates: readonly BrandedPackageCandidate[]): BrandedPackage[] {
@@ -25,7 +25,7 @@ export function resolveBrandedPackages(candidates: readonly BrandedPackageCandid
         collectBrandedPackage,
         {
           brandedPackagesByRoot: new Map(),
-          rootsByDestination: new Map()
+          brandedPackagesByDestination: new Map()
         }
       )
       .brandedPackagesByRoot.values()
@@ -33,13 +33,16 @@ export function resolveBrandedPackages(candidates: readonly BrandedPackageCandid
 }
 
 export function createAssetLayers(brandedPackages: readonly BrandedPackage[], selectedBrand: string): AssetLayer[] {
-  const defaultLayers = brandedPackages.map(defaultAssetLayer);
+  const emittedPackages = brandedPackages.filter(
+    ({ destination }, index) => brandedPackages.findIndex((other) => other.destination === destination) === index
+  );
+  const defaultLayers = emittedPackages.map(defaultAssetLayer);
 
   return selectedBrand === DEFAULT_BRAND
     ? defaultLayers
     : [
       ...defaultLayers,
-      ...brandedPackages
+      ...emittedPackages
         .map((brandedPackage) => brandOverrideLayer(brandedPackage, selectedBrand))
         .reduce<AssetLayer[]>((layers, layer) => (layer === undefined ? layers : [...layers, layer]), [])
     ];
@@ -55,6 +58,7 @@ function collectBrandedPackage(
     ? resolution
     : registerBrandedPackage(resolution, {
       name: candidate.name,
+      version: candidate.version,
       root,
       assetRoot: assetDirectory(candidate, root),
       destination: candidate.isAddon ? candidate.name : '.'
@@ -65,18 +69,24 @@ function registerBrandedPackage(
   resolution: BrandedPackageResolution,
   brandedPackage: BrandedPackage
 ): BrandedPackageResolution {
-  const conflictingRoot = resolution.rootsByDestination.get(brandedPackage.destination);
+  const { brandedPackagesByRoot, brandedPackagesByDestination } = resolution;
+  const existingPackage = brandedPackagesByDestination.get(brandedPackage.destination);
 
-  if (conflictingRoot !== undefined) {
+  if (existingPackage !== undefined && !isSameRelease(existingPackage, brandedPackage)) {
     throw new BrandBundlerError(
-      `Multiple branded packages target ${brandedPackage.destination}: ${conflictingRoot} and ${brandedPackage.root}.`
+      `Multiple branded packages target ${brandedPackage.destination}: ${existingPackage.root} and ${brandedPackage.root}.`
     );
   }
 
-  resolution.brandedPackagesByRoot.set(brandedPackage.root, brandedPackage);
-  resolution.rootsByDestination.set(brandedPackage.destination, brandedPackage.root);
+  brandedPackagesByRoot.set(brandedPackage.root, brandedPackage);
+  brandedPackagesByDestination.set(brandedPackage.destination, existingPackage ?? brandedPackage);
 
   return resolution;
+}
+
+// pnpm installs one copy of a package per set of peer dependencies.
+function isSameRelease(first: BrandedPackage, second: BrandedPackage): boolean {
+  return first.version !== undefined && first.name === second.name && first.version === second.version;
 }
 
 function defaultAssetLayer(brandedPackage: BrandedPackage): AssetLayer {

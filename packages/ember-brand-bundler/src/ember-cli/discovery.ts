@@ -65,6 +65,7 @@ function collectPackage(
     ...brandedPackageCandidates,
     {
       name: pkg.name as string,
+      version: pkg.version,
       root: packageRoot(root, pkg.name),
       isAddon,
       metadata: pkg[BRAND_METADATA_KEY]

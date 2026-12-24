@@ -18,6 +18,7 @@ export interface ResolvedBrandAssetOptions {
 
 export interface BrandedPackageCandidate {
   name: string;
+  version?: string;
   root: string;
   isAddon: boolean;
   metadata: unknown;
@@ -25,6 +26,7 @@ export interface BrandedPackageCandidate {
 
 export interface BrandedPackage {
   name: string;
+  version?: string;
   root: string;
   assetRoot: string;
   destination: string;

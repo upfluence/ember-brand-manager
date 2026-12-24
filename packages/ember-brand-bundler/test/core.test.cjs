@@ -1,7 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } = require('node:fs');
+const { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const test = require('node:test');
@@ -106,6 +106,29 @@ test('deduplicates real package roots and rejects destination conflicts', (conte
         repeatedCandidate,
         { ...repeatedCandidate, root: secondRoot }
       ]),
+    /Multiple branded packages target/
+  );
+});
+
+test('emits the assets of a release once, however many copies of it are installed', (context) => {
+  const roots = [temporaryBrandedPackage(context), temporaryBrandedPackage(context)];
+  const copies = roots.map((root) => {
+    mkdirSync(join(root, 'brand-assets', 'default', 'public'), { recursive: true });
+    mkdirSync(join(root, 'brand-assets', 'brand2', 'public'), { recursive: true });
+    return { ...brandedPackageCandidate(root), version: '1.0.0' };
+  });
+  const brandedPackages = resolveBrandedPackages(copies);
+
+  assert.equal(brandedPackages.length, 2);
+  assert.deepEqual(
+    createAssetLayers(brandedPackages, 'brand2').map(({ brand, sourceDirectory }) => ({ brand, sourceDirectory })),
+    ['default', 'brand2'].map((brand) => ({
+      brand,
+      sourceDirectory: join(realpathSync(roots[0]), 'brand-assets', brand, 'public')
+    }))
+  );
+  assert.throws(
+    () => resolveBrandedPackages([copies[0], { ...copies[1], version: '2.0.0' }]),
     /Multiple branded packages target/
   );
 });
